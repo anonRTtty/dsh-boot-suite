@@ -1,251 +1,246 @@
-# dsh-boot-suite
+<div align="center">
+  <img src="lib/assets/default-background.jpg" width="360" alt="dsh-boot-suite 聊天壁纸默认底图">
+  <h1>dsh-boot-suite · 分叉版</h1>
+  <p><strong>六幕开机动画 + 聊天壁纸，只改了「纱」的透明度</strong></p>
+  <p><code>v2.16.19-fork</code> · 基于上游 <code>v2.16.18</code> · <code>DSH Web Bundle</code> · <code>MIT</code></p>
+</div>
 
-> **DeepSeek Harness 开机套件** —— 六幕开机动画 + 聊天壁纸。
-> 一个插件，两个半侧：**冷启动的仪式感**，和**进入聊天后的那张底图**。
-> v2.2.0 起**分幕是数据**：可以换成任意幕数（1~24）的模板。
-
-[![release](https://img.shields.io/github/v/release/LeeRolling/dsh-boot-suite?label=release)](https://github.com/LeeRolling/dsh-boot-suite/releases)
-[![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![platform](https://img.shields.io/badge/platform-Windows%20%7C%20Web-lightgrey)](#安装)
-
-![开机动画主画面](docs/hero.png)
-
-![启动过程演示](docs/demo.gif)
-
-> 演示 GIF 由 `preview/demo.html` 逐帧录制，5 秒循环。真实播放带真声台词与界面音效。
+> ### 📌 Fork of [LeeRolling/dsh-boot-suite](https://github.com/LeeRolling/dsh-boot-suite)
+>
+> 本仓库是 **[@LeeRolling](https://github.com/LeeRolling)（沈宏宏）** 的
+> [`dsh-boot-suite`](https://github.com/LeeRolling/dsh-boot-suite) 的**分叉**，不是原创项目，也不是上游的官方分支。
+>
+> **唯一目的**：把聊天壁纸「纱」层的透明度调到接近 DSH 原生底色，让侧边栏 / 主聊天区 / 输入框三块的遮挡感一致，
+> 而不是上游那样「左边接近原生、中间到右边很透」。除此之外**没有改动任何功能**。
+>
+> 上游的**名字、代码、模板、素材、文档与发布流程**全部保留原样归原作者；本分叉只对下面表格里列出的常量负责。
 
 ---
 
-## 它是什么
+## 这个分叉改了什么
 
-DeepSeek Harness（DSH）冷启动时会先播六幕动画，播完进聊天，再落在你自己设的底图上：
+上游的水印「纱」是一层带渐变的白/黑蒙版：A 端（靠侧栏）浓、B 端（靠主区域）淡，于是同一屏里两块区域的底色不一样。本分叉把两端推平到同一个浓度，并把浓度提到接近 DSH 原生聊天底色。
 
-    黑幕 DeepSeek 标识 → 过曝洗白 → 暖白「技术档案」底板
-      → 五步交互式访问授权 → 色散故障揭幕 → 聊天壁纸
+基线：**上游 `v2.16.18`（最新 Release）** → 本分叉 `2.16.19`。
 
-**不是视频文件，是代码动画**：`lib/splash.js`（3288 行）+ `lib/splash.css`（1410 行），源码合计约 196 KB。
-用 DOM + CSS 动画 + WebAudio 现场绘制，没有图片序列帧或视频素材。
+### 默认值（`lib/host-wallpaper.js` 的 `DEFAULTS`）
+
+| 字段 | 上游值 | 本分叉值 | 位置（本分叉文件:行） |
+|---|---|---|---|
+| `veilLightA` | `rgba(253,250,254,.80)` | `rgba(255,255,255,.97)` | `lib/host-wallpaper.js:65` |
+| `veilLightB` | `rgba(250,247,253,.68)` | `rgba(255,255,255,.97)` | `lib/host-wallpaper.js:66` |
+| `veilDarkA` | `rgba(8,10,16,.74)` | `rgba(21,21,23,.96)` | `lib/host-wallpaper.js:74` |
+| `veilDarkB` | `rgba(6,8,14,.62)` | `rgba(21,21,23,.96)` | `lib/host-wallpaper.js:75` |
+| `sidebarLight` | `rgba(255,255,255,.78)` | `rgba(255,255,255,.80)` | `lib/host-wallpaper.js:67` |
+| `sidebarDark` | `rgba(22,24,32,.74)` | **未改**（同上游） | `lib/host-wallpaper.js:76` |
+| `fallbackLight` | `#f7f1f8` | `#ffffff` | `lib/host-wallpaper.js:68` |
+| `fallbackDark` | `#0b0d12` | `#151517` | `lib/host-wallpaper.js:77` |
+
+### 客户端配合（`lib/client.js`）
+
+| 位置 | 上游 | 本分叉 |
+|---|---|---|
+| 面板底色（`.dsh-cw-panel-light` / `-dark`） | `rgba(8,11,18,.72)` / `rgba(248,250,253,.93)` | 两者都 `transparent !important`（行 2778-2779） |
+| 纱浓度兜底 `veil` | `{ light: 0.80, dark: 0.74 }` | `{ light: 0.97, dark: 0.96 }`（行 3337） |
+| 四个 fallback 常量 | 与上游 DEFAULTS 同值 | `rgba(255,255,255,.97)`×2 / `rgba(21,21,23,.96)`×2（行 3340-3343） |
+| 滑块强度基准 `BASE` | `{ a: 0.80, b: 0.68 }` / `{ a: 0.74, b: 0.62 }` | `{ a: 0.97, b: 0.97 }` / `{ a: 0.96, b: 0.96 }`（行 3586） |
+| 侧栏填充 | — | `--dsw-specific-sidebar-fill: transparent !important`（行 2673/2677，与上游一致，仅作说明） |
+
+### 为什么是这两个数
+
+| 项 | 目标 | 选值 | 实测 |
+|---|---|---|---|
+| 浅色 | DSH 原生聊天底 `#FFFFFF` | `rgba(255,255,255,.97)` | 默认壁纸合成后 `rgb(248,249,249)`，与原生 `#FFFFFF` 的 **ΔE00 ≈ 1.3**（肉眼不可分） |
+| 深色 | 原生深色底 `#151517` | `rgba(21,21,23,.96)` | 合成 `rgb(22,22,25)`，**ΔE00 ≈ 0.9** |
+| 旧上游浅色 `.80` | — | — | 合成 `rgb(209,209,217)`，**ΔE00 ≈ 10.5**，明显发灰发紫 |
+| 旧上游深色 `.74` | — | — | 合成 `rgb(15,19,30)`，**ΔE00 ≈ 5.7**，偏蓝 |
+
+滑块的语义也随之改变：**100% = 完全盖住壁纸（纯原生色）**，0% = 壁纸全透。两端推平后，「A 端 / B 端」两个滑块调的是同一层纱的两侧，默认相等，所以默认状态下整屏是一个颜色。
+
+> 一句话：**上游让壁纸透出来，本分叉让界面先像原生、壁纸只在需要时透。**
+
+---
+
+## 与上游的关系
+
+| | |
+|---|---|
+| 上游仓库 | <https://github.com/LeeRolling/dsh-boot-suite> |
+| 上游作者 | [@LeeRolling](https://github.com/LeeRolling)（沈宏宏） |
+| 上游最新 Release | [`v2.16.18`](https://github.com/LeeRolling/dsh-boot-suite/releases) |
+| 本分叉基线 | `v2.16.18` |
+| 上游许可 | MIT（见上游 [LICENSE](https://github.com/LeeRolling/dsh-boot-suite/blob/main/LICENSE)，版权行 `Copyright (c) 2026 沈宏宏` 在本仓库原样保留） |
+| 差异范围 | 仅上表列出的常量与两处客户端默认值，**无新增功能、无删除功能** |
+
+### 上游更新后怎么合并
+
+本分叉不跟踪上游的自动同步，手动合并：
+
+```bash
+git remote add upstream https://github.com/LeeRolling/dsh-boot-suite.git
+git fetch upstream
+git merge upstream/main
+```
+
+冲突几乎只会出现在三个地方，按「保留本分叉的数值」处理即可：
+
+1. `lib/host-wallpaper.js` 的 `DEFAULTS` —— 保留 `.97 / .96 / #ffffff / #151517`；
+2. `lib/client.js` 的三个位置 —— `PANEL_LIGHT/PANEL_DARK` 的 `transparent`、`veil` 兜底、滑块 `BASE`；
+3. `test/smoke-wallpaper-client.mjs` —— 上游若断言面板底色为具体 rgba，改成 `transparent !important`。
+
+> 上游若把「纱」的机制整体重做（字段名变了），本分叉的补丁就失效了：那种情况下以「合成色 ≈ 原生底色」为准重新取 α，而不是硬套 `.97/.96`。
+
+---
+
+## 它是什么（上游功能，未改动）
+
+DeepSeek Harness（DSH）冷启动时先播一场开机动画，播完进聊天，落在你自己设的底图上：
+
+```text
+黑幕 DeepSeek 标识 → 过曝洗白 → 暖白「技术档案」底板
+  → 五步交互式访问授权 → 色散故障揭幕 → 聊天壁纸
+```
+
+- **不是视频文件，是代码动画**：DOM + CSS 动画 + WebAudio 现场绘制，没有图片序列帧。
+- **两个半侧互相独立**：动画坏了不影响壁纸，壁纸坏了不影响进聊天。
+- **可换成模板**：v2.2.0 起分幕是数据，可换成 1~24 幕的模板（仓库自带 23 套）。
+- 可调项包括身份名称 / 编号 / 权限等级 / 配色 / 速度 / 音色 / 语速 / 每处文案，以及壁纸的默认或自选底图、循环视频、纱浓度、横幅文字。
 
 | | 开机动画 | 聊天壁纸 |
 |---|---|---|
-| 入口 | DSH 设置页 →「启动动画」 | DSH 设置页 →「聊天背景」 |
-| 内容 | 六幕序列、逐字打出的英文副标题、环形准星、色散故障 | 静态底图 / 大字横幅 |
-| 素材 | 5 句真声台词 + 终幕欢迎语 + 2 个界面音效（mp3） | 插件自带默认底图 + 你自己的图片 |
-| 可调 | 34 项：身份名称 / 编号 / 权限等级 / 配色 / 速度 / 音色 / 语速 / 每处文案 | 默认/自选底图、循环视频、纱的浓度、横幅文字、丢图即换 |
+| 入口 | 设置页 →「启动动画」 | 设置页 →「聊天背景」 |
+| 内容 | 六幕序列、逐字打出的英文副标题、环形准星、色散故障 | 静态底图 / 大字横幅 / 循环视频 |
+| 素材 | 5 句真声台词 + 终幕欢迎语 + 2 个界面音效 | 插件自带默认底图 + 你自己的图片 |
+| 本分叉改动 | 无 | **纱的浓度与两端一致性**（见上表） |
 
-两个半侧**各自独立**：动画坏了不影响壁纸，壁纸坏了不影响动画，界面照常进。
+## 目录结构
 
----
+```text
+dsh-boot-suite/
+  package.json            # bundle 元数据（name 仍为 dsh-boot-suite）
+  cordis.patch.yml        # Host 注入行
+  lib/
+    index.js              # 入口，串起两个半侧
+    host-startup.js       # 开机动画（宿主半）
+    host-wallpaper.js     # 聊天壁纸（宿主半）← 本分叉改这里
+    splash.js             # 开机动画（浏览器半）
+    splash.css
+    client.js             # 设置页两个面板（浏览器半）← 本分叉也改这里
+    assets/               # 默认底图、音效、语音
+  locale/                 # 中英文标题
+  preview/index.html      # 动画预览页（不装插件也能看）
+  templates/              # 23 套分幕模板
+  test/                   # smoke 测试
+  tools/                  # 安装器、编辑器、诊断、打包脚本
+  安装.cmd / 打开预览.cmd
+  README.md  README.en.md  CHANGELOG.md  INSTALL.md  DESKTOP.md  LICENSE
+```
 
 ## 安装
 
-### 在线一键安装（GitHub 直连，无需网盘）
+> 装完**重启 DSH** 生效（桌面端是完全退出客户端，含托盘；`dsh web` 是重启命令）。
 
-打开 PowerShell，粘贴这一行：
+### 桌面端：设置页安装（推荐）
 
-~~~powershell
-irm https://raw.githubusercontent.com/LeeRolling/dsh-boot-suite/main/install-online.ps1 | iex
-~~~
+1. 下载本仓库（Code → Download ZIP）或 `git clone`；
+2. **完全退出** DeepSeek Harness（任务管理器里确认没有 `DeepSeek Harness` 进程）；
+3. 打开 DSH → **设置 → 插件 → 添加插件 → 安装本地目录**，选中仓库根目录（含 `package.json` 的那一层）；
+4. 在插件列表启用 → 重新打开客户端。
 
-或者直接下载最新版压缩包：
+较新版本的 `dsh plugin` 命令行**按设计拒绝**碰 `desktop` profile（`profile "desktop" is managed exclusively by the Electron application`），所以桌面端请走界面，不要用 `--profile desktop`。
 
-https://github.com/LeeRolling/dsh-boot-suite/releases/latest/download/dsh-boot-suite-win.zip
+### 双击 `安装.cmd`
 
-> 安装前建议完全退出 DeepSeek Harness（窗口 + 托盘）。安装器默认会检查进程；命令行热装可用 `dsh plugin add link:...`，装完重启 DSH 生效。
-> 安装脚本会自动处理旧版残留；出问题运行包里的「诊断.cmd」。
+仓库根目录的 `安装.cmd` 会自己找到 DSH 命令行、找到已初始化的 profile、卸掉同名旧插件、以 `link:` 方式装好并修正 `bundles` 列表，最后自检。只想看它要做什么：`powershell -File tools\install.ps1 -CheckOnly`。
 
+### 命令行（`dsh web`）
 
+```powershell
+# 软链：改源码立即生效，但目录不能移动
+dsh plugin --profile web add link:D:\你的路径\dsh-boot-suite
 
-### 方式一：双击安装（推荐，不需要命令行）
+# 拷贝：目录可移动，但改了源码要重新装
+dsh plugin --profile web add file:D:\你的路径\dsh-boot-suite
+```
 
-1. 下载本仓库（Code → Download ZIP，或 `git clone`）并解压
-2. **完全退出** DeepSeek Harness Desktop（任务管理器里确认没有 `DeepSeek Harness` 进程）
-3. 双击根目录的 **`安装.cmd`**
-4. 重新打开桌面端
+### 从 GitHub 安装
 
-脚本会自动找到 DSH 的命令行（它不在 PATH 里也没关系）、找到已初始化的 profile、
-卸掉同名旧插件、以 `link:` 方式装好并修正 `bundles` 列表，最后自检。
-只想看它要做什么、不动手：`powershell -File tools\install.ps1 -CheckOnly`
+```powershell
+dsh plugin --profile web add github:anonRTtty/dsh-boot-suite
+```
 
-### 方式二：命令行
+> 仓库地址：`https://github.com/anonRTtty/dsh-boot-suite`。`github:` 装的是**仓库当前状态**，不跟随 Release。
+> ⚠️ 上游的 `install-online.ps1` 一行安装**指向的是上游仓库**，用它装会装成上游版（没有本分叉的透明度修改）——想要分叉的行为，请从**本仓库**安装。
 
-    # 桌面端：先完全退出 DeepSeek Harness Desktop
-    dsh plugin --profile desktop add link:<仓库路径>
+### 从上游换过来
 
+```powershell
+dsh plugin --profile web remove dsh-boot-suite
+dsh plugin --profile web add link:D:\你的路径\dsh-boot-suite
+```
 
-**桌面端建议先完全退出**：安装器默认会检查进程、避免写入半截。实测运行中 `dsh plugin add link:` 也能装好（装完重启 DSH 生效）；确实要热装可给安装器加 `-Force`。
-（`dsh` 不在 PATH 里的话，桌面端自带的在 `%LOCALAPPDATA%\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd`）
+桌面上两个都叫 `dsh-boot-suite`，**同一 profile 不能并存**，必须先卸上游。
 
-> 从旧的两个插件（`dsh-startup-screen` / `dsh-chat-wallpaper`）迁过来的话，
-> 先 `dsh plugin --profile desktop remove` 掉它们，再装本插件。
+## 使用
 
-### 方式三：npm（v2.13.11 起）
+装好后 DSH 设置页多出两个面板：
 
-插件已发布到 npm 公共仓库，包名 `dsh-boot-suite`（版本号与 GitHub Release 一致）：
+- **启动动画**：六幕序列、模板选择、身份/配色/速度/音色等 34 项；
+- **聊天背景**：底图（自带 / 自选 / 循环视频）、纱浓度与模糊、横幅文字。
 
-- 桌面端：**设置 → 插件 → 添加插件**，输入 `dsh-boot-suite` 安装；
-- 普通 dsh web：`dsh plugin add dsh-boot-suite`。
+本分叉的差别只有一处观感：**聊天区整屏底色一致**。如果你把壁纸换成了自己想看的图，觉得遮得太严实，把「纱」滑块往下拉——现在 100% 是纯原生色，80% 左右还能看见壁纸的轮廓。
 
-> npm 上的是标准插件包（含内置模板与素材），安装后同样在设置页看到「启动动画」「聊天背景」。
-> 如果 npm 版本落后于最新 Release，以 Release 的一键安装包为准。
+预览不装插件也能看：双击 `打开预览.cmd`，或直接打开 `preview/index.html`。
 
----
+## 验证
 
-## 开机动画
+- 设置页能看到「启动动画」「聊天背景」两个面板 → 插件被 profile 收下；
+- 浅色主题下聊天区底色接近纯白、深色主题接近 `#151517` → 本分叉的改动生效；
+- 打开面板把「纱」拉到 0% → 壁纸全透；拉到 100% → 纯色。两端行为一致说明补丁完整。
 
-| # | 中文主字 | 英文副标题 | 要操作吗 |
-|---|---|---|---|
-| 1 | 需要访问许可 | ACCESS PERMISSION REQUIRED | 点按钮 / Enter / 空格 |
-| 2 | 身份资料确认 | IDENTITY VERIFICATION | 点按钮 / Enter / 空格 |
-| 3 | 接收访问需求 | ACCESS REQUEST RECEIVED | 自动 |
-| 4 | 开始读取权限 | PERMISSION READ STARTED | 自动 |
-| 5 | 读取完毕 · 核验通过 | READ COMPLETE · VERIFIED | 自动 |
-| 6 | 欢迎「身份名称」访问 | WELCOME, NAME | 自动 |
+> 升级/装错 profile 的排查：`dsh --profile web --dump-config` 里能否看到 `dsh-boot-suite`，以及 `%USERPROFILE%\.dsh\profiles\<profile>\package.json` 的 `dsh.profile.bundles`。
 
-- 中文主字 + 英文等宽副标题，**逐字打出**，像终端接收数据
-- **真声台词**（`lib/assets/line-1..6.mp3`），素材缺失自动回落系统 TTS
-- **配音音色可选** —— 内置 6 套完整配音（英文音色F（默认）+ 日文音色1–5），每套 6 句；另可叠 AI 机械音 / 机器人 / 无线电 / 老电视 / 低沉 5 种声音效果，或选「无」保留原声
-- **语音没播完不推进** —— 每步停留时长由实际音频决定
-- 显示模式：每次会话 / 总是 / 每天；可要求确认，也允许跳过
+## 常见问题
 
-配置：`~/.dsh/dsh-startup.json`（设置页改，不用手改）
+- **装完没变化**：九成是装成了上游版（例如用了上游的 `install-online.ps1`），或者装进了 `web` profile 却用桌面端在看。按「安装」一节从**本仓库**装到桌面端，并完全退出重开。
+- **和上游同时装了**：两个包同名，只会生效一个；先 `remove` 再装。
+- **改了源码没生效**：`link:` 安装的改动要**重启宿主**（壁纸是宿主半渲染的 CSS，不是热更新）；`file:` 安装的改动根本不会同步，要重装。
+- **想要上游原样**：直接去 [上游仓库](https://github.com/LeeRolling/dsh-boot-suite) 装，或者把上表的值改回去。
+- **面板里纱的百分比和以前不一样了**：滑块基准从 `.80/.68`（浅）`.74/.62`（深）改成了 `.97/.97`、`.96/.96`，所以同一个百分数对应的实际浓度比以前高——这是本分叉的预期行为。
 
-## 聊天壁纸
+## 已知限制
 
-- **默认背景（v2.13.1）**：插件自带一张默认底图（就是开机动画第二幕的鲸鱼娘静帧），装好、打开聊天就有，不用先丢图；设置页「背景图」里第一张「默认背景（内置）」随时可点回来，也可以点「不用背景图」彻底关掉
-- **静态底图**：丢进 `~/.dsh/chat-wallpaper/` 就自动换（按修改时间取最新）
-- **大字横幅**：铺满窗口的一行字，矢量文字，字号按窗口自动算，浓度可调
-- **纱的浓度**：盖在底图上的一层纱，深色 / 浅色主题各一套，字更清楚
-- **镜头模糊（v2.13.11）**：纱下面可加背景模糊，强度 0–100 可调（0 完全不模糊，100 约 24px）；只模糊壁纸/视频，聊天文字保持清晰
-- **文字明暗自适应（v2.13.9）**：聊天正文按「壁纸 + 纱叠完后的实际亮度」自动提亮 / 压深（暗底配白字、亮底配黑字，含行内代码/文件名；亮度取画面中间区域，加轻阴影兜底）；「纱的浓度」按 DSH 外观主题各存一套，浅色主题用浅色纱、深色主题用深色纱，拖滑块立即生效；左侧边栏、顶部标题栏只垫一层与 DSH 外观同深浅的半透明面板，文字/图标/按钮全部保持 DSH 原色；输入框完全交回 DSH 原生主题——不会再出现白底白字、白底白图标
-- **窗口按钮固定高对比（v2.13.10）**：右上角最小化 / 最大化 / 关闭是 Windows 原生画在页面之上的，插件给它们固定一对「浅色外观=浅底深图标、深色外观=深底浅图标」的颜色，不再被半透明壁纸底色带成白底白图标；片头播放期间标题栏仍保持透明
-- **只留在聊天里**：不和启动动画第二幕抢画面（v2.11.8 起开场视频已移除）；v2.13.0 新增可选的「循环视频」背景（默认关闭）
-- **循环视频（v2.13.0）**：把 mp4/webm 或壁纸引擎项目文件夹放进 `~/.dsh/chat-wallpaper/loops/`（可添加自定义目录），设置页「聊天背景」→「循环视频」可选 静态底图/循环视频、手动/随机轮换；默认静音循环、只读本机；列表可删除（壁纸引擎项目整体删除）
-- **色彩模式（v2.13.17）**：聊天背景可切「彩色（默认，不调色）/ 黑白（原版素材，不染色）」；黑白模式关掉主题色纱，画面保持原样
+- 只处理**聊天壁纸的纱层**，开机动画、模板、音效等完全沿用上游，上游的问题请报给上游。
+- 数值是针对 DSH 当前的原生配色（浅色 `#FFFFFF`、深色 `#151517`）取的；DSH 若改了原生底色，需要重新取样。
+- 本分叉不对上游的后续版本做自动同步承诺。
 
-配置：`~/.dsh/chat-wallpaper.json`（设置页改）
+## 开发与维护
 
----
+- 改宿主半（`lib/host-*.js`）→ 重启 DSH；改浏览器半（`lib/*.js`、`lib/splash.css`）→ 硬刷新页面。
+- 测试：`npm test`（跑 `test/` 下的 smoke 脚本；本分叉已把面板底色的断言改成 `transparent !important`）。
+- 改完记得同步 `lib/index.ts` 之类的 TS 源（若上游提供）与 `CHANGELOG.md`。
 
-## 模板（v2.2.0 起）
+## 致谢
 
-六幕不是写死的：**每一幕的文案、音频槽、按钮、停留时长都是数据**，幕数 1~24 任意。
+- **[LeeRolling](https://github.com/LeeRolling)（沈宏宏）**：上游 [`dsh-boot-suite`](https://github.com/LeeRolling/dsh-boot-suite) 的作者。六幕开机动画、聊天壁纸、23 套模板、安装器、文档与全部素材都出自上游；本仓库只是在他的作品上改了两组数字。
+- **DSH 社区**：模板与使用反馈来自上游仓库的 issues / PR。
+- 本分叉的透明度取值参考了 DSH 原生设计变量（浅色 `bluish-00 #FFFFFF`、深色 `bluish-950 #151517`）与 CIEDE2000 色差计算。
 
-    templates/<id>/template.json          # 插件自带
-    ~/.dsh/startup-templates/<id>/template.json   # 你自己的（同 id 优先）
+## 素材与许可
 
-### 开机体验（v2.5.0）
+| 内容 | 许可 |
+|---|---|
+| 上游与本分叉的**代码** | MIT，版权归原作者（`Copyright (c) 2026 沈宏宏`），本分叉的修改同样以 MIT 发布 |
+| `lib/assets/` 下的底图、音效、语音 | 随上游插件分发，**不在 MIT 覆盖范围内**，版权归原作者 |
+| `templates/` 下的模板与预览图 | 随上游分发，版权归原作者 |
+| 插件名称 `dsh-boot-suite` | 归上游作者；本分叉沿用包名以保持可替换性，不代表官方 |
 
-- **不露底**：首帧在文档解析阶段就画上，DSH 自带的「HARNESS / Loading plugins…」卡片被按掉
-- **标题栏收编**：桌面端片头播放时，右上角原生按钮条变透明，按钮浮在动画上（片头结束自动还回去）
-- **两段式揭幕**：内容先化进自己的底色（200ms），底色再淡出（420ms）—— 不会把结尾 logo 留成灰影
-- **检查更新**：设置页「启动动画」底部一键比对 GitHub 最新版本
+> 需要商用或再分发素材，请找上游作者确认；不要仅依据代码的 MIT 许可使用素材。
 
-选哪个模板：DSH 设置页「启动动画」→ 模板下拉框；或直接改 `~/.dsh/dsh-startup.json` 的 `template` 字段，留空 = 内置。
+## 许可证
 
-**模板商店**：设置页 →「打开模板编辑器」→ 顶栏「🏪 商店」。列表来自
-[dsh-boot-suite-templates](https://github.com/LeeRolling/dsh-boot-suite-templates) 的 `index.json`，
-点「安装」即落到 `~/.dsh/startup-templates/<id>/`。不建服务器、不需要登录。
-格式见 [docs/模板格式.md](docs/模板格式.md)。模板**只能是数据**，运行时不会执行模板里的任何代码。
-找不到模板、字段缺了、id 非法 —— 一律回落内置，不会黑屏。
+MIT，详见 [LICENSE](LICENSE)。版权行保留上游原作者 `Copyright (c) 2026 沈宏宏`，本分叉的修改在同一许可下发布。
 
-### 用户自备背景音乐（v2.14.0）
-
-- 设置 →「启动动画」→「背景音乐（用户自备）」导入本机音乐（mp3 / wav / ogg / m4a / aac / flac，≤100MB）；文件只存 `~/.dsh/startup-music`，不上传、不内置。
-- 波形里按拍数选段（时长 = 拍数 × 60 / BPM），只拖整段不拖边界；第一幕循环、第二幕可换曲并覆盖终幕、结束淡出，两段交叉叠化。
-- 配音时自动闪避音乐（ducking），淡入/淡出 0–10 秒可调。
-- 版权提示固定显示：请使用你拥有使用权的音乐。
-
-### 自定义动画与转场（v2.12.0）
-
-- 设置页「启动动画」→「自定义动画」→「📥 导入动画」：选 mp4 / webm / gif / png / jpg / webp（≤64MB），自动生成用户模板（存 `~/.dsh/startup-templates/`），之后「第一幕」「第二幕」下拉都能选它；视频自动读时长、静音铺满，图片 / GIF 默认 6 秒。
-- 同一页「转场」组：**第一幕入场 / 第一幕 → 第二幕 / 第二幕 → 桌面** 三段可各选转场 —— 交叉叠化（默认）/ 闪白 / 故障 / 扫描线（方向可选）/ 推移 / 虹膜 / 黑场 / 硬切；时长 200–2000ms。
-- 旧配置不用动：缺字段自动用默认（全部交叉叠化）；转场是纯配置数据，失败会自动回落，不会黑屏。
-- 每一幕右侧的「删除该动画」：本地动画会删除文件（不可恢复）；内置模板只是隐藏（不删安装文件，模板组底部可一键恢复）；正在被引用的会自动切回默认。
-
----
-
-## 更新保护：自动紧急回滚（v2.13.3）
-
-- 每次安装/更新到新版本前，安装器会把「当前能用的版本」记成一个**桌面按钮**：`紧急回滚-V<当前版本>（先完全退出 DSH 再双击）.cmd`。新版装不上、或装完 DSH 打不开时，完全退出 DSH（窗口 + 托盘）后双击它，就会把插件切回更新前的版本 —— **只换插件版本，不动你的设置**。
-- 新版安装成功、确认没有报错后，旧按钮会在下一次更新前被自动替换（不会越积越多），**不用手动删**；想自己删也行，它只是个 `.cmd`。
-- 每次回滚都会在桌面写一份 `dsh-boot-suite 回滚日志 yyyyMMdd-HHmmss.txt`，真出问题时把这份日志发给作者。
-
----
-
-## 出事了怎么救 🧯
-
-这个插件注入的是**首屏**，出问题时是整块黑屏、连"跳过"都点不到。所以仓库自带三个**不依赖界面**的维护脚本：
-
-| 工具 | 干什么 | 什么时候用 |
-|---|---|---|
-| **`卸载.cmd`**（根目录） | 等于 `tools/emergency-uninstall.cmd` | **开机黑屏、界面点不动**，只想先恢复 |
-| `tools/emergency-uninstall.cmd` | 把插件从 profile 里彻底卸掉 | 同上，脚本本体 |
-| `tools/rollback.cmd` | 切回 `backups/` 下最新的已知可用快照 | 想退回上一个能用的版本 |
-| `tools/make-backup.ps1` | 给当前状态留快照 | **改代码之前** |
-
-用法：任务管理器结束全部 `DeepSeek Harness` 进程 → 双击脚本 → 重开客户端。
-
-诊断日志写在 `~/.dsh/boot-suite-diag.log`（首屏注入走了哪条通道、自愈有没有触发、壁纸半侧卡在哪一步）。
-
----
-
-## 结构
-
-    lib/
-      index.js          宿主半：把两个半侧挂在同一个 cordis 插件上
-      host-startup.js   开机动画宿主管：/dsh-startup/* 路由 + index.html 首屏注入
-      host-wallpaper.js 壁纸宿主管：/chat-wallpaper/* 路由 + 底图/横幅配置与静态图片
-      client.js         浏览器半：一个模块 id（dsh-boot-suite），内部两个 IIFE
-      splash.js / splash.css / assets/    开机动画运行时与素材
-    preview/
-      index.html        交互式离线预览（带设置面板，直接浏览器打开）
-      demo.html         纯净演示页（无面板，截图/录屏用）
-    test/               13 套冒烟测试，零依赖
-    tools/              急救 / 回滚 / 备份
-    docs/               README 用的图
-
-### 改代码前先读这三条
-
-1. **模块 id 必须等于 bundle 行名**（`dsh-boot-suite`），四处要一致：client 的 loader id、package.json、cordis.patch.yml 的 id 和 name。
-2. **首屏注入行是一次性的**：行表幂等 + 订阅互斥。重复注入 = 两个 `#dsh-startup-root` = 永久黑屏（真实事故，见 `02-文档/故障记录`）。
-3. **注入外部脚本只能用 `script-src` 行**，不能用 `html` 行包 `<script>` —— 桌面端解释器按文本插入，脚本不会执行。
-
----
-
-## 测试
-
-    npm test
-
-13 套冒烟测试、约 998 项断言，零运行时依赖、零测试框架。改 `lib/` 下任何文件都要重跑。
-
----
-
-## 许可与致谢
-
-MIT（只覆盖作者原创代码与文案）。
-
-视觉风格参考自动画作品；音频素材取自第三方视频，权利归原权利人。
-**未授权任何商业用途。**
-
-原作者：**沈宏宏** · 合并、修复与维护：LeeRolling
-
-模板（`archive-warm` / `deep-sonar` / 商店里的 `archive-ink`）的视觉与叙事基于沈宏宏的动画作品，
-模板 JSON 里的 `author` 字段如实标注原作者，`adaptedBy` 标注改版者。
-## 参考动画与致谢（原版都不是本项目所作）
-
-本项目参考、学习、复刻了以下三个公开作品，版权均归原作者：
-
-| # | 动画 | 原作者 | 地址 |
-|---|---|---|---|
-| 1 | **最早的启动动画**（第一幕参考，带空格/回车交互的那支） | **沈宏宏**（@6shenhonghong9） | https://github.com/6shenhonghong9/dsh-startup-screen |
-| 2 | **鲸鱼娘「DeepSeek娘扫描睁眼」2K**（可选模板 `whale-girl-scan`，素材随包，默认第二幕） | NativeDog1/dsh-boot-animation 内置片库（BSD-3-Clause；原作者上游未标注，待确认） | https://github.com/NativeDog1/dsh-boot-animation |
-| 3 | **550C 启动动画**（学习复刻对象，对应 `550c-homage`） | @yannicksong0106 | https://github.com/yannicksong0106/dsh-550c-boot |
-
-前两项只做**形式参考与工程复刻**；第 2 项「鲸鱼娘扫描睁眼」素材按上游 **BSD-3-Clause** 许可随可选模板提供（2K 版默认；4K 版 `whale-girl-scan-4k` 由社区作者 **1catmint1** 的 [8K 超分版](https://github.com/1catmint1/dsh-boot-animation-8k) 下采样而来，同样 BSD-3-Clause）。
-
-> 8K 原版（10240×5760）请从 [1catmint1/dsh-boot-animation-8k](https://github.com/1catmint1/dsh-boot-animation-8k) 自行下载。作者实测桌面版 DSH 播放 8K 会内存泄漏、开机动完 2–7 分钟渲染进程可能崩溃，**桌面端请用 2K/4K 版**；8K 仅建议网页端或作静帧收藏。
-如果你喜欢这些动画，请去原仓库给作者点 star。
-
-以上作品版权归原作者所有。本项目只做**形式参考与工程复刻**，不复用其素材；
-如果你喜欢这些动画，请去原仓库给作者点 star。
+<div align="center">
+  <sub>Fork of LeeRolling/dsh-boot-suite · 只把「纱」推平了。</sub>
+</div>

@@ -1,5 +1,30 @@
+# 依赖（本插件零依赖，正常不会出现）
 node_modules/
+.pnpm-store/
+
+# DSH 运行时产物
+.dsh/
+*.log
+boot-suite-diag.log
+
+# 安装器 / 打包脚本的输出
+release/
+out/
+dist/
+*.zip
 *.tgz
+*.tmp
 *.bak
-*.bak.*
+
+# 本地诊断与备份
+logs/
+diagnose-*.txt
+备份/
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+*.swp
 .DS_Store
+Thumbs.db
+desktop.ini

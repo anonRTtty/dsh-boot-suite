@@ -247,8 +247,9 @@ ok(css.includes('.dsh-cw-panel-light { background-color:'), 'v2.13.6 暗背景�
 ok(css.includes('.dsh-cw-txt-dark { color: #10141a !important;'), 'v2.13.6 亮背景文字兜底色')
 ok(css.includes('.dsh-cw-panel-dark { background-color:'), 'v2.13.6 亮背景侧边栏/输入框面板底色')
 ok(!css.includes('.dsh-cw-panel-light textarea') && !css.includes('.dsh-cw-panel-dark textarea'), 'v2.13.8 输入框不再被插件刷文字色（交回 DSH 原生主题）')
-ok(css.includes('.dsh-cw-panel-light { background-color: rgba(8,11,18,.72) !important; }'), 'v2.13.8 深色外观面板底色')
-ok(css.includes('.dsh-cw-panel-dark { background-color: rgba(248,250,253,.93) !important; }'), 'v2.13.8 浅色外观面板底色')
+/* v2.16.20：面板底色改透明 —— 只有这一层不再叠透明度，侧栏/标题栏/聊天区才统一到纱的同一个 α */
+ok(css.includes('.dsh-cw-panel-light { background-color: transparent !important; }'), 'v2.16.20 深色外观面板不叠底（统一透明度）')
+ok(css.includes('.dsh-cw-panel-dark { background-color: transparent !important; }'), 'v2.16.20 浅色外观面板不叠底（统一透明度）')
 ok(!css.includes('fill: currentColor'), 'v2.13.8 不再覆盖图标颜色（避免白底白图标）')
 ok(typeof mod.__findHeaderRoot === 'function', 'v2.13.7 顶部标题栏查找导出')
 ok(code.includes('chromePanel') && code.includes('var appDark'), 'v2.13.8 外框只垫外观面板、聊天正文跟壁纸亮度')
